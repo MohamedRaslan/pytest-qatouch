@@ -45,9 +45,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install flake8 pytest
-          # pyqatouch 0.2.0 is not on PyPI yet, so the client comes from the
-          # branch that carries it. Drop this line once it is published.
-          python -m pip install "pyqatouch @ git+https://github.com/MohamedRaslan/pyqatouch@feat/uv-full-api-cli"
           python -m pip install -e .[dev]
       - name: Lint with flake8
         run: |
