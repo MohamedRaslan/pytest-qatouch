@@ -10,6 +10,24 @@ on:
     branches: [main]
 
 jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the action metadata
+        run: |
+          python -m pip install --upgrade pip pyyaml
+          python scripts/check_action.py action.yml
+      - name: Shellcheck the action scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y shellcheck
+          shellcheck scripts/*.sh
+
   build:
     runs-on: ubuntu-latest
     strategy:

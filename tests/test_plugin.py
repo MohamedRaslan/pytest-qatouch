@@ -162,3 +162,99 @@ def test_a_push_failure_does_not_hide_the_test_result() -> None:
     pytest_sessionfinish(session, 0)
 
     assert any("could not push" in line for line in session.terminal.lines)
+
+
+# ------------------------------------------------------------ summary file
+def read_summary(path: typing.Any) -> dict[str, typing.Any]:
+    import json
+
+    return json.loads(open(path, encoding="utf-8").read())
+
+
+def test_the_summary_file_records_the_run(tmp_path: typing.Any) -> None:
+    target = tmp_path / "qatouch.json"
+    publisher = QatouchPublisher(make_config(summary_file=str(target)), client=FakeClient())
+    collector = ResultCollector()
+    collector.add(1, "passed")
+    collector.add(2, "failed")
+
+    pytest_sessionfinish(FakeSession(publisher, collector), 0)
+
+    summary = read_summary(target)
+    assert summary["status"] == "pushed"
+    assert summary["project"] == "L6df"
+    assert summary["run_key"] == "M5Rd"
+    assert summary["created_run"] is False
+    assert summary["pushed"] == 2
+    assert summary["pass_rate"] == 50.0
+    assert summary["green"] is False
+    assert summary["counts"] == {"passed": 1, "failed": 1}
+
+
+def test_the_summary_file_is_written_when_nothing_was_marked(tmp_path: typing.Any) -> None:
+    target = tmp_path / "qatouch.json"
+    publisher = QatouchPublisher(make_config(summary_file=str(target)), client=FakeClient())
+
+    pytest_sessionfinish(FakeSession(publisher, ResultCollector()), 0)
+
+    summary = read_summary(target)
+    assert summary["status"] == "no-results"
+    assert summary["pushed"] == 0
+
+
+def test_the_summary_file_records_a_failed_push(tmp_path: typing.Any) -> None:
+    class Exploding:
+        def push_results(self, *args: typing.Any, **kwargs: typing.Any) -> None:
+            raise RuntimeError("QA Touch is down")
+
+    target = tmp_path / "qatouch.json"
+    client = FakeClient()
+    client.results = Exploding()
+    publisher = QatouchPublisher(make_config(summary_file=str(target)), client=client)
+    collector = ResultCollector()
+    collector.add(1, "passed")
+
+    pytest_sessionfinish(FakeSession(publisher, collector), 0)
+
+    summary = read_summary(target)
+    assert summary["status"] == "error"
+    assert "QA Touch is down" in summary["error"]
+
+
+def test_a_summary_directory_is_created(tmp_path: typing.Any) -> None:
+    target = tmp_path / "reports" / "qatouch.json"
+    publisher = QatouchPublisher(make_config(summary_file=str(target)), client=FakeClient())
+    collector = ResultCollector()
+    collector.add(1, "passed")
+
+    pytest_sessionfinish(FakeSession(publisher, collector), 0)
+
+    assert target.exists()
+
+
+def test_an_unwritable_summary_does_not_change_the_session(
+    tmp_path: typing.Any, capsys: typing.Any
+) -> None:
+    blocker = tmp_path / "blocked"
+    blocker.write_text("not a directory", encoding="utf-8")
+    publisher = QatouchPublisher(
+        make_config(summary_file=str(blocker / "qatouch.json")), client=FakeClient()
+    )
+    collector = ResultCollector()
+    collector.add(1, "passed")
+    session = FakeSession(publisher, collector)
+
+    pytest_sessionfinish(session, 0)
+
+    assert session.exitstatus == 0
+    assert "could not write the summary file" in capsys.readouterr().out
+
+
+def test_no_summary_is_written_when_the_option_is_unset(tmp_path: typing.Any) -> None:
+    publisher = QatouchPublisher(make_config(), client=FakeClient())
+    collector = ResultCollector()
+    collector.add(1, "passed")
+
+    pytest_sessionfinish(FakeSession(publisher, collector), 0)
+
+    assert list(tmp_path.iterdir()) == []

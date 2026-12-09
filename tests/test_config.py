@@ -77,3 +77,12 @@ def test_validate_names_what_is_missing() -> None:
     assert "--qatouch-subdomain" in str(error.value)
     assert "--qatouch-api-token" in str(error.value)
     assert "--qatouch-project-key" in str(error.value)
+
+
+def test_the_summary_file_option_is_read() -> None:
+    config = FakeConfig(options={"qatouch-summary-file": "reports/qatouch.json"})
+    assert QatouchConfig.from_pytest(config).summary_file == "reports/qatouch.json"
+
+
+def test_no_summary_file_by_default() -> None:
+    assert QatouchConfig.from_pytest(FakeConfig()).summary_file is None

@@ -23,6 +23,8 @@ out of the cases you ask for.
   so it inherits its pagination, retries, rate limiting and status resolution.
 - Configure it from the command line or from `pytest.ini`, and turn it off from
   the command line even when the ini file enables it.
+- **A reusable GitHub Action**: one `uses:` line runs pytest, creates the run,
+  pushes the results and reports the run key and pass rate back to the job.
 
 ## Installation
 
@@ -146,6 +148,53 @@ and pushes nothing rather than creating an empty run.
 
 ### In CI
 
+One step, with the action this repository ships:
+
+```yaml
+- uses: MohamedRaslan/pytest-qatouch@v1
+  with:
+    domain: ${{ secrets.QATOUCH_DOMAIN }}
+    api-token: ${{ secrets.QATOUCH_API_TOKEN }}
+    project-key: ${{ vars.QATOUCH_PROJECT }}
+    run-name: "CI ${{ github.ref_name }} #${{ github.run_number }}"
+    filter: mode=automation
+```
+
+The action installs pytest, `pyqatouch` and the plugin, runs pytest with the
+right options, creates the run, pushes the results and writes a job summary.
+
+| input | default | what it does |
+| --- | --- | --- |
+| `domain`, `api-token`, `project-key` | required | the QA Touch connection |
+| `testrun-key` | empty | report into an existing run instead of creating one |
+| `run-name` | `GitHub Actions {date} {time}` | title of the run it creates |
+| `filter` | `mode=automation` | which cases the run contains |
+| `identifier` | `code` | how cases are identified when pushing |
+| `comments` | the plugin default | comment stored with every result |
+| `fail-on-red` | `false` | fail the step when the QA Touch run is not green |
+| `args` | empty | extra pytest arguments, e.g. `-m smoke tests/` |
+| `working-directory` | `.` | where to run pytest |
+| `python-version` | `3.12` | Python for the job |
+| `requirements` | empty | anything to install first, e.g. `-r requirements.txt -e .` |
+| `pyqatouch-version` | empty | pin `pyqatouch`; empty takes PyPI, then git |
+| `pyqatouch-ref` | `main` | git ref used while PyPI has no release |
+| `pytest-qatouch-version` | empty | pin the plugin; empty installs the one the action ships |
+
+Outputs: `run_key`, `pass_rate`, `status` (`pushed`, `no-results` or `error`)
+and `summary`, the JSON file the plugin wrote.
+
+```yaml
+- uses: MohamedRaslan/pytest-qatouch@v1
+  id: qatouch
+  with:
+    domain: ${{ secrets.QATOUCH_DOMAIN }}
+    api-token: ${{ secrets.QATOUCH_API_TOKEN }}
+    project-key: ${{ vars.QATOUCH_PROJECT }}
+- run: echo "QA Touch run ${{ steps.qatouch.outputs.run_key }} at ${{ steps.qatouch.outputs.pass_rate }}%"
+```
+
+Without the action, the plugin is still a normal pytest plugin:
+
 ```yaml
 - run: pytest --qatouch=true --qatouch-fail-on-red=true
   env:
@@ -166,7 +215,8 @@ command line.
 - The ini keys are read from the `[pytest]` section, not a `[qatouch]` section
   (issue #12).
 - New: `--qatouch-testrun-name`, `--qatouch-filter`, `--qatouch-auto-testrun`,
-  `--qatouch-fail-on-red`, `--qatouch-comments`, `--qatouch-identifier`.
+  `--qatouch-fail-on-red`, `--qatouch-comments`, `--qatouch-identifier`,
+  `--qatouch-summary-file` (the run key and pass rate as JSON, for CI).
 - `from pytest_qatouch import qatouch` still works, and `qatouch.TR(n)` is now
   the same helper as `from pytest_qatouch import TR`.
 

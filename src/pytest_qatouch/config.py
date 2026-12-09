@@ -28,6 +28,7 @@ OPTIONS: dict[str, tuple[str, str]] = {
     "qatouch-fail-on-red": ("qatouch-fail-on-red", "false"),
     "qatouch-comments": ("qatouch-comments", "Status changed by pytest-qatouch plugin."),
     "qatouch-identifier": ("qatouch-identifier", "code"),
+    "qatouch-summary-file": ("qatouch-summary-file", ""),
 }
 
 
@@ -52,6 +53,7 @@ class QatouchConfig:
     fail_on_red: bool
     comments: str
     identifier: str
+    summary_file: str | None = None
 
     # -- building -------------------------------------------------------
     @classmethod
@@ -90,6 +92,7 @@ class QatouchConfig:
             fail_on_red=_as_flag(value("qatouch-fail-on-red")),
             comments=value("qatouch-comments"),
             identifier=value("qatouch-identifier"),
+            summary_file=value("qatouch-summary-file").strip() or None,
         )
 
     # -- checks ---------------------------------------------------------
