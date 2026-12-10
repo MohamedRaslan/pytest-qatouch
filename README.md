@@ -202,9 +202,44 @@ Without the action, the plugin is still a normal pytest plugin:
     QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
 ```
 
-The plugin also reads `QATOUCH_DOMAIN` and `QATOUCH_API_TOKEN` from the
-environment through `pyqatouch`, so the token does not have to sit on the
-command line.
+### Environment variables
+
+The three connection options (`--qatouch-subdomain`, `--qatouch-api-token`,
+`--qatouch-project-key`) are required whenever the plugin is on. If one is
+missing, pytest stops with a usage error that names it. The environment
+variables `QATOUCH_DOMAIN` and `QATOUCH_API_TOKEN` do **not** fill them in, so
+in CI pass the secrets as options:
+
+```yaml
+- run: pytest --qatouch=true --qatouch-subdomain="$QATOUCH_DOMAIN" --qatouch-api-token="$QATOUCH_API_TOKEN" --qatouch-project-key="$QATOUCH_PROJECT"
+```
+
+These are read by `pyqatouch` underneath, and apply to the plugin as well:
+
+| variable | default | what it does |
+| --- | --- | --- |
+| `QATOUCH_BASE_URL` | `https://api.qatouch.com/api/v1/` | where requests go; point it at a local fake |
+| `QATOUCH_RATE_LIMIT` | `50` | client-side requests per minute, `0` turns it off |
+| `PYQATOUCH_ENABLE_LOGGING`, `PYQATOUCH_LOG_LEVEL` | off, `INFO` | client logging |
+
+The full list is in the
+[pyqatouch configuration reference](https://github.com/MohamedRaslan/pyqatouch/blob/feat/uv-full-api-cli/docs/configuration.md).
+
+### Try it with no QA Touch account
+
+pyqatouch ships a local fake QA Touch with demo data. Start it, point the
+plugin at it, and run the four-test example:
+
+```shell
+python -m pyqatouch.fake --port 8080 &
+export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
+pytest --qatouch=true --qatouch-subdomain=demo --qatouch-api-token=demo-token \
+    --qatouch-project-key=PAY --qatouch-filter="mode=automation tag=smoke"
+```
+
+The step-by-step version, with the example tests, is in
+[pyqatouch's plugin guide](https://github.com/MohamedRaslan/pyqatouch/blob/feat/uv-full-api-cli/docs/pytest-plugin.md).
+Nothing is sent to QA Touch.
 
 ## Upgrading from 0.2
 
