@@ -258,3 +258,25 @@ def test_no_summary_is_written_when_the_option_is_unset(tmp_path: typing.Any) ->
     pytest_sessionfinish(FakeSession(publisher, collector), 0)
 
     assert list(tmp_path.iterdir()) == []
+
+
+def test_the_boolean_options_parse_as_bare_flags() -> None:
+    """`--qatouch-fail-on-red` is documented as a flag, so it must work bare.
+
+    It used to be a value option, so `pytest --qatouch-fail-on-red` stopped with
+    "expected one argument" instead of turning the gate on.
+    """
+    from _pytest.config.argparsing import Parser
+
+    from pytest_qatouch.plugin import pytest_addoption
+
+    parser = Parser()
+    pytest_addoption(parser)
+
+    assert getattr(parser.parse(["--qatouch-fail-on-red"]), "qatouch-fail-on-red") == "true"
+    assert getattr(parser.parse(["--qatouch"]), "qatouch") == "true"
+    assert getattr(parser.parse(["--qatouch-auto-testrun"]), "qatouch-auto-testrun") == "true"
+    assert (
+        getattr(parser.parse(["--qatouch-fail-on-red=false"]), "qatouch-fail-on-red") == "false"
+    )
+    assert getattr(parser.parse([]), "qatouch-fail-on-red") is None

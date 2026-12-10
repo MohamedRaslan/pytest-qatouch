@@ -21,18 +21,20 @@ SUMMARY_VERSION = 1
 def pytest_addoption(parser: pytest.Parser) -> None:
     group = parser.getgroup("qatouch")
 
-    def add(name: str, help_text: str) -> None:
+    def add(name: str, help_text: str, flag: bool = False) -> None:
         ini_name, default = OPTIONS[name]
+        extra: dict[str, typing.Any] = {"nargs": "?", "const": "true"} if flag else {}
         group.addoption(
             f"--{name}",
             action="store",
             dest=name,
             default=None,
             help=help_text,
+            **extra,
         )
         parser.addini(ini_name, default=default, help=help_text)
 
-    add("qatouch", "Enable the plugin (true/false); the command line wins over pytest.ini")
+    add("qatouch", "Enable the plugin (true/false); the command line wins over pytest.ini", flag=True)
     add("qatouch-subdomain", "Your QA Touch domain, e.g. acme or acme.qatouch.com")
     add("qatouch-api-token", "Your QA Touch api-token")
     add("qatouch-project-key", "The QA Touch project key")
@@ -48,10 +50,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     add(
         "qatouch-auto-testrun",
         "Create the test run when no --qatouch-testrun-key is given (default: on)",
+        flag=True,
     )
     add(
         "qatouch-fail-on-red",
         "Make the pytest session fail when the QA Touch run is not fully green",
+        flag=True,
     )
     add("qatouch-comments", "Comment stored with every pushed result")
     add(
@@ -162,7 +166,8 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
     if terminal:
         terminal.write_line(
-            f"pytest-qatouch: pushed {report.pushed} result(s) to run {report.run_key}"
+            "\npytest-qatouch: pushed "
+            f"{report.pushed} result(s) to run {report.run_key}"
             + (" (created)" if report.created_run else "")
         )
         if report.results:

@@ -26,14 +26,42 @@ out of the cases you ask for.
 - **A reusable GitHub Action**: one `uses:` line runs pytest, creates the run,
   pushes the results and reports the run key and pass rate back to the job.
 
+## See it in action
+
+A 41-second recording of the whole loop, made against a local stand-in for the
+QA Touch API so no real domain, token or customer data is on screen:
+[pytest-plugin-demo.mp4](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pytest-plugin-demo.mp4)
+([poster](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pytest-plugin-demo-poster.png)).
+
+In order: `uv build` makes the pyqatouch wheel and the plugin installs from it,
+not from a source tree; four marked tests run; the plugin creates run `r0021`
+from `qatouch-filter`, pushes four results and reads the run back at `75.0%`
+with the failing case named; then the same suite with the failing assertion
+fixed comes back at `100.0%` and `--qatouch-fail-on-red` exits `0`.
+
+Run it yourself, with no QA Touch account:
+
+```shell
+git clone https://github.com/MohamedRaslan/pyqatouch && cd pyqatouch
+uv sync
+uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
+python -m pyqatouch.fake --port 8931 &
+export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
+pytest examples/pytest-plugin
+```
+
+The example carries its own `pytest.ini` with the fake's settings, so the
+command above needs nothing else. Point the four `qatouch-*` keys at your own
+domain and it reports into your real test run instead.
+
 ## Installation
 
 ```shell
 pip install pytest-qatouch
 ```
 
-Python 3.10 or newer. The plugin installs `pyqatouch`, which is what talks to
-the API.
+Python 3.11 or newer. The plugin installs `pyqatouch`, which is what talks to
+the API, and pyqatouch needs 3.11.
 
 ## Usage
 
@@ -243,7 +271,7 @@ Nothing is sent to QA Touch.
 
 ## Upgrading from 0.2
 
-- Python 3.10 or newer (was 3.7).
+- Python 3.11 or newer (was 3.7).
 - `requests` is gone; the HTTP work moved to `pyqatouch`.
 - `--qatouch` now really can be turned off from the command line when the ini
   file enables it (issue #13).
