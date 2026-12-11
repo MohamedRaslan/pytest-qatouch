@@ -1,1 +1,3 @@
 recursive-include ./doc/images *
+# The tests are ours, not the package: keep them out of the sdist.
+prune tests

@@ -1,0 +1,142 @@
+name: Publish to PyPI (needs approval)
+
+# Dispatch only, main only, and a person has to approve before anything is
+# tagged or uploaded. Same shape as the pyqatouch release workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type PUBLISH to confirm this is a real release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Test everything, then check the version is new
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      major: ${{ steps.version.outputs.major }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip build twine flake8 pytest
+          python -m pip install -e .[dev]
+      - name: Lint
+        run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+      - name: Test
+        run: pytest -q
+      - name: Read the version from setup.py
+        id: version
+        run: |
+          version=$(python -c "import re, pathlib; print(re.search(r'PACKAGE_VERSION = \"([^\"]+)\"', pathlib.Path('setup.py').read_text()).group(1))")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "major=${version%%.*}" >> "$GITHUB_OUTPUT"
+          echo "pytest-qatouch $version"
+      - name: Build
+        run: python -m build
+      - name: Check the metadata
+        run: twine check dist/*
+      - name: Refuse to ship the tests
+        run: |
+          python - <<'PY'
+          import glob, sys, tarfile, zipfile
+          bad = []
+          for path in glob.glob("dist/*.whl") + glob.glob("dist/*.tar.gz"):
+              names = (
+                  zipfile.ZipFile(path).namelist()
+                  if path.endswith(".whl")
+                  else [m.name for m in tarfile.open(path).getmembers()]
+              )
+              for name in names:
+                  if "/tests/" in name or name.startswith("tests/"):
+                      bad.append(f"{path}: ships {name}")
+          if bad:
+              print("\n".join(bad), file=sys.stderr)
+              raise SystemExit(1)
+          print("no tests in the artifacts")
+          PY
+      - name: Refuse a version that is already on PyPI
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.error, urllib.request
+          version = os.environ["VERSION"]
+          try:
+              with urllib.request.urlopen("https://pypi.org/pypi/pytest-qatouch/json", timeout=30) as r:
+                  published = sorted(json.load(r)["releases"])
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              published = []
+          if version in published:
+              raise SystemExit(f"pytest-qatouch {version} is already on PyPI; bump setup.py first")
+          print(f"{version} is new; PyPI has {published or 'nothing yet'}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  approve:
+    name: Wait for a person to approve
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: release-approval
+    steps:
+      - name: Record who approved
+        run: echo "approved by ${{ github.actor }} for ${{ github.sha }}"
+
+  publish:
+    name: Tag the version and publish to PyPI
+    needs: [gate, approve]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pytest-qatouch
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the release and the action's major version
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+          MAJOR: ${{ needs.gate.outputs.major }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "v$VERSION"
+          git tag -f "v$MAJOR"
+          # v1 is what the docs' `uses: MohamedRaslan/pytest-qatouch@v1` points
+          # at, so it moves with every release of this major version.
+          git push origin "v$VERSION"
+          git push -f origin "v$MAJOR"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
