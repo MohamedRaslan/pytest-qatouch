@@ -22,9 +22,9 @@ jobs:
     name: Build the docs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install mkdocs
@@ -34,9 +34,9 @@ jobs:
       # Uploading and deploying need GitHub Pages turned on for the repository.
       # Until the DEPLOY_DOCS repository variable is "true", the build above is
       # the check and nothing is uploaded or published.
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
         with:
           path: site
@@ -51,4 +51,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
