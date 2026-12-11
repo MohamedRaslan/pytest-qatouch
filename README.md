@@ -225,59 +225,42 @@ The full list is in the
 
 ## In CI
 
-One step, with the action this repository ships:
+The plugin is a normal pytest plugin, so a CI job needs nothing special: install
+it, pass the options, run pytest.
 
 ```yaml
-- uses: MohamedRaslan/pytest-qatouch@v1
-  with:
-    domain: ${{ secrets.QATOUCH_DOMAIN }}
-    api-token: ${{ secrets.QATOUCH_API_TOKEN }}
-    project-key: ${{ vars.QATOUCH_PROJECT }}
-    run-name: "CI ${{ github.ref_name }} #${{ github.run_number }}"
-    filter: mode=automation
-```
-
-The action installs pytest, `pyqatouch` and the plugin, runs pytest with the
-right options, creates the run, pushes the results and writes a job summary.
-
-| input | default | what it does |
-| --- | --- | --- |
-| `domain`, `api-token`, `project-key` | required | the QA Touch connection |
-| `testrun-key` | empty | report into an existing run instead of creating one |
-| `run-name` | `GitHub Actions {date} {time}` | title of the run it creates |
-| `filter` | `mode=automation` | which cases the run contains |
-| `identifier` | `code` | how cases are identified when pushing |
-| `comments` | the plugin default | comment stored with every result |
-| `fail-on-red` | `false` | fail the step when the QA Touch run is not green |
-| `args` | empty | extra pytest arguments, e.g. `-m smoke tests/` |
-| `working-directory` | `.` | where to run pytest |
-| `python-version` | `3.12` | Python for the job |
-| `requirements` | empty | anything to install first, e.g. `-r requirements.txt -e .` |
-| `pyqatouch-version` | empty | pin `pyqatouch`; empty takes PyPI, then git |
-| `pyqatouch-ref` | `main` | git ref used while PyPI has no release |
-| `pytest-qatouch-version` | empty | pin the plugin; empty installs the one the action ships |
-
-Outputs: `run_key`, `pass_rate`, `status` (`pushed`, `no-results` or `error`)
-and `summary`, the JSON file the plugin wrote.
-
-```yaml
-- uses: MohamedRaslan/pytest-qatouch@v1
-  id: qatouch
-  with:
-    domain: ${{ secrets.QATOUCH_DOMAIN }}
-    api-token: ${{ secrets.QATOUCH_API_TOKEN }}
-    project-key: ${{ vars.QATOUCH_PROJECT }}
-- run: echo "QA Touch run ${{ steps.qatouch.outputs.run_key }} at ${{ steps.qatouch.outputs.pass_rate }}%"
-```
-
-Without the action, the plugin is still a normal pytest plugin:
-
-```yaml
-- run: pytest --qatouch=true --qatouch-fail-on-red=true
+- run: pip install pytest-qatouch && pytest --qatouch=true --qatouch-fail-on-red=true
   env:
     QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
     QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
 ```
+
+Add `--qatouch-project-key`, `--qatouch-assign-to` and `--qatouch-milestone`
+when the job creates the run, or `--qatouch-testrun-key` to report into one that
+already exists. To read the run key and the pass rate in a later step, add
+`--qatouch-summary-file=run.json` and read that file.
+
+### The GitHub Action, if you want it
+
+The repository is also a composite action. It runs the same pytest with the same
+options, and saves you remembering the flag names: it writes a job summary table
+and exposes `run_key`, `pass_rate` and `status` as outputs. That is a
+convenience, not a capability - everything it does you can do with the flags
+above and a `cat` of the summary file.
+
+```yaml
+- uses: MohamedRaslan/pytest-qatouch@v1
+  with:
+    domain: ${{ secrets.QATOUCH_DOMAIN }}
+    api-token: ${{ secrets.QATOUCH_API_TOKEN }}
+    project-key: ${{ vars.QATOUCH_PROJECT }}
+    assign-to: ${{ vars.QATOUCH_ASSIGN_TO }}
+    milestone: ${{ vars.QATOUCH_MILESTONE }}
+    fail-on-red: true
+```
+
+Every input, and what the action adds line by line, is in
+[the action page](https://mohamedraslan.github.io/pytest-qatouch/action/).
 
 ## Upgrading from 0.2
 

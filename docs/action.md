@@ -1,7 +1,13 @@
 # The GitHub Action
 
-The repository is also a composite action: it installs pytest and the plugin,
-runs your suite, and pushes the results, in one step.
+This is the optional convenience. The plugin already works in any CI with
+`pip install pytest-qatouch` and `pytest --qatouch=true`, and that is the path
+the [home page](index.md) recommends.
+
+The repository is also a composite action. It runs the same pytest with the same
+options, and what it adds is: a job summary table, `run_key`, `pass_rate` and
+`status` as outputs, and one place to pass values instead of remembering flag
+names. It does nothing the plugin cannot do with flags.
 
 ```yaml
       - uses: MohamedRaslan/pytest-qatouch@v1

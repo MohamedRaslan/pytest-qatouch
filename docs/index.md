@@ -48,6 +48,25 @@ export QATOUCH_DOMAIN=acme          # acme.qatouch.com -> acme
 export QATOUCH_API_TOKEN=...        # QA Touch: User menu, Edit profile, Generate API Key
 ```
 
+## In CI
+
+Nothing special: install the plugin, pass the options, run pytest.
+
+```yaml
+- run: pip install pytest-qatouch && pytest --qatouch=true --qatouch-fail-on-red=true
+  env:
+    QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
+    QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
+```
+
+Add `--qatouch-project-key`, `--qatouch-assign-to` and `--qatouch-milestone`
+when the job creates the run, or `--qatouch-testrun-key` to report into one that
+already exists.
+
+There is also a composite action, [`MohamedRaslan/pytest-qatouch@v1`](action.md),
+which runs the same pytest and adds a job summary and `run_key` / `pass_rate` /
+`status` outputs. It is a convenience; the flags above do the same work.
+
 ## Where to go next
 
 - [Configuration](configuration.md) for every option, the ini keys and the
