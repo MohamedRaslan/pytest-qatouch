@@ -9,6 +9,7 @@ from the command line (issue #13).
 from __future__ import annotations
 
 import datetime as _dt
+import os
 import typing
 from dataclasses import dataclass
 
@@ -29,6 +30,8 @@ OPTIONS: dict[str, tuple[str, str]] = {
     "qatouch-comments": ("qatouch-comments", "Status changed by pytest-qatouch plugin."),
     "qatouch-identifier": ("qatouch-identifier", "code"),
     "qatouch-summary-file": ("qatouch-summary-file", ""),
+    "qatouch-assign-to": ("qatouch-assign-to", ""),
+    "qatouch-milestone": ("qatouch-milestone", ""),
 }
 
 
@@ -54,6 +57,8 @@ class QatouchConfig:
     comments: str
     identifier: str
     summary_file: str | None = None
+    assign_to: str = ""
+    milestone: str = ""
 
     # -- building -------------------------------------------------------
     @classmethod
@@ -80,10 +85,16 @@ class QatouchConfig:
         testrun_key = value("qatouch-testrun-key").strip() or None
         auto = _as_flag(value("qatouch-auto-testrun"))
         enabled = _as_flag(value("qatouch"))
+        # QA Touch's own environment variables fill in when the option is
+        # empty, so a CI job never has to put the token on a command line
+        domain = value("qatouch-subdomain").strip() or os.environ.get("QATOUCH_DOMAIN", "")
+        api_token = value("qatouch-api-token").strip() or os.environ.get(
+            "QATOUCH_API_TOKEN", ""
+        )
         return cls(
             enabled=enabled,
-            domain=value("qatouch-subdomain").strip(),
-            api_token=value("qatouch-api-token").strip(),
+            domain=domain,
+            api_token=api_token,
             project_key=value("qatouch-project-key").strip(),
             testrun_key=testrun_key,
             testrun_name=value("qatouch-testrun-name"),
@@ -93,6 +104,8 @@ class QatouchConfig:
             comments=value("qatouch-comments"),
             identifier=value("qatouch-identifier"),
             summary_file=value("qatouch-summary-file").strip() or None,
+            assign_to=value("qatouch-assign-to").strip(),
+            milestone=value("qatouch-milestone").strip(),
         )
 
     # -- checks ---------------------------------------------------------

@@ -86,3 +86,40 @@ def test_the_summary_file_option_is_read() -> None:
 
 def test_no_summary_file_by_default() -> None:
     assert QatouchConfig.from_pytest(FakeConfig()).summary_file is None
+
+
+def test_the_environment_fills_in_when_the_option_is_empty(monkeypatch: typing.Any) -> None:
+    """A CI job exports the credentials instead of putting them on the command line."""
+    monkeypatch.setenv("QATOUCH_DOMAIN", "atomica")
+    monkeypatch.setenv("QATOUCH_API_TOKEN", "from-the-environment")
+
+    settings = QatouchConfig.from_pytest(FakeConfig(options={"qatouch-project-key": "JLGp"}))
+
+    assert settings.domain == "atomica"
+    assert settings.api_token == "from-the-environment"
+
+
+def test_an_explicit_option_beats_the_environment(monkeypatch: typing.Any) -> None:
+    monkeypatch.setenv("QATOUCH_DOMAIN", "from-the-environment")
+
+    settings = QatouchConfig.from_pytest(FakeConfig(options={"qatouch-subdomain": "atomica"}))
+
+    assert settings.domain == "atomica"
+
+
+def test_the_run_targets_are_read() -> None:
+    config = FakeConfig(
+        options={"qatouch-assign-to": "b92R", "qatouch-milestone": "kXKe"}
+    )
+
+    settings = QatouchConfig.from_pytest(config)
+
+    assert settings.assign_to == "b92R"
+    assert settings.milestone == "kXKe"
+
+
+def test_no_run_targets_by_default() -> None:
+    settings = QatouchConfig.from_pytest(FakeConfig())
+
+    assert settings.assign_to == ""
+    assert settings.milestone == ""

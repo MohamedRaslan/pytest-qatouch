@@ -66,6 +66,14 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "qatouch-summary-file",
         "Write the run key, the pass rate and the counts to this JSON file",
     )
+    add(
+        "qatouch-assign-to",
+        "User key the created run is assigned to; QA Touch refuses a run with none",
+    )
+    add(
+        "qatouch-milestone",
+        "Milestone key the created run belongs to; QA Touch refuses a run with none",
+    )
 
 
 def write_summary(path: str | None, payload: dict[str, typing.Any]) -> None:

@@ -70,6 +70,8 @@ class QatouchPublisher:
             self.config.project_key,
             self.config.run_name(),
             CaseFilter.parse(self.config.case_filter),
+            assign_to=self.config.assign_to or None,
+            release=self.config.milestone or None,
         )
         if not plan.run_key:
             raise RuntimeError(

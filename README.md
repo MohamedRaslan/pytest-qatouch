@@ -130,7 +130,9 @@ even when the ini file enables it.
 | `--qatouch-auto-testrun` | `qatouch-auto-testrun` | create a run when no test run key is given (default on) |
 | `--qatouch-fail-on-red` | `qatouch-fail-on-red` | exit non-zero when the QA Touch run is not fully green |
 | `--qatouch-comments` | `qatouch-comments` | comment stored with every result |
-| `--qatouch-identifier` | `qatouch-identifier` | how cases are addressed: `code` (default), `tr`, `key` |
+| `--qatouch-identifier` | `qatouch-identifier` | how cases are addressed: `code` (default), `tr`, `key`. The marker keyword is always `TR`, whatever this says |
+| `--qatouch-assign-to` | `qatouch-assign-to` | user key the created run is assigned to. QA Touch refuses a run with no assignee, so a run the plugin creates needs this or an existing `--qatouch-testrun-key` |
+| `--qatouch-milestone` | `qatouch-milestone` | milestone key for the created run. QA Touch refuses a run with no milestone |
 
 ### pytest.ini
 
@@ -232,15 +234,22 @@ Without the action, the plugin is still a normal pytest plugin:
 
 ### Environment variables
 
-The three connection options (`--qatouch-subdomain`, `--qatouch-api-token`,
-`--qatouch-project-key`) are required whenever the plugin is on. If one is
-missing, pytest stops with a usage error that names it. The environment
-variables `QATOUCH_DOMAIN` and `QATOUCH_API_TOKEN` do **not** fill them in, so
-in CI pass the secrets as options:
+The connection options are required whenever the plugin is on, and pytest stops
+with a usage error that names any that are missing. `QATOUCH_DOMAIN` and
+`QATOUCH_API_TOKEN` fill in `--qatouch-subdomain` and `--qatouch-api-token`
+when the option itself is empty, so a CI job never has to put the token on a
+command line:
 
 ```yaml
-- run: pytest --qatouch=true --qatouch-subdomain="$QATOUCH_DOMAIN" --qatouch-api-token="$QATOUCH_API_TOKEN" --qatouch-project-key="$QATOUCH_PROJECT"
+- run: pytest --qatouch=true --qatouch-project-key="$QATOUCH_PROJECT"
+  env:
+    QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
+    QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
 ```
+
+An explicit option always wins over the environment. The project key has no
+environment variable: it names the one project the run belongs to, so it stays
+visible on the command line.
 
 These are read by `pyqatouch` underneath, and apply to the plugin as well:
 

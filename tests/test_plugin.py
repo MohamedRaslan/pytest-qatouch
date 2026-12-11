@@ -55,10 +55,17 @@ class FakeFlows:
     def __init__(self) -> None:
         self.created: list[tuple[str, str, typing.Any]] = []
 
-    def create_run_from_filter(self, project: str, name: str, case_filter: typing.Any) -> typing.Any:
+    def create_run_from_filter(
+        self,
+        project: str,
+        name: str,
+        case_filter: typing.Any,
+        **targets: typing.Any,
+    ) -> typing.Any:
         from pyqatouch import FlowPlan
 
         self.created.append((project, name, case_filter))
+        self.targets = targets
         return FlowPlan(action="create_run", project_key=project, run_key="NEW1", created=True)
 
     def report_run(self, project: str, run: str) -> dict[str, typing.Any]:
