@@ -37,7 +37,11 @@ def test_checkout():
 ```
 
 `pytest` now pushes one result per marked test into run `vw8Ml` and prints the
-run's pass rate. The domain and the API token come from the environment:
+run's pass rate.
+
+![pytest running four marked tests: the plugin creates the run, pushes four results and prints 100%](https://raw.githubusercontent.com/MohamedRaslan/pytest-qatouch/main/docs/assets/plugin-run.gif)
+
+The domain and the API token come from the environment:
 
 ```shell
 export QATOUCH_DOMAIN=acme          # acme.qatouch.com -> acme
