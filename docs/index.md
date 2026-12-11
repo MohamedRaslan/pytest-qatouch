@@ -71,7 +71,6 @@ which runs the same pytest and adds a job summary and `run_key` / `pass_rate` /
 
 - [Configuration](configuration.md) for every option, the ini keys and the
   environment fallback.
-- [The GitHub Action](action.md) to run pytest and push the results in one step
-  of a workflow.
+- [The GitHub Action](action.md), if you would rather pass inputs than flags.
 - [Limits](limits.md) for what QA Touch will not do, so nothing is planned
   around it.
