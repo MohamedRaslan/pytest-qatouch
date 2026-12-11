@@ -10,7 +10,7 @@ A pytest plugin that sends your results to QA Touch: mark each test with the cas
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/MohamedRaslan/pytest-qatouch/blob/main/setup.py)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/MohamedRaslan/pytest-qatouch/blob/main/LICENSE)
 
-[![The client underneath: pyqatouch](https://img.shields.io/badge/client%20underneath-pyqatouch-3776ab?logo=python&logoColor=white)](https://github.com/MohamedRaslan/pyqatouch)
+[![Built on pyqatouch, the QA Touch client and CLI](https://raw.githubusercontent.com/MohamedRaslan/pytest-qatouch/main/docs/assets/built-on-pyqatouch.png)](https://github.com/MohamedRaslan/pyqatouch) · [pyqatouch's docs](https://mohamedraslan.github.io/pyqatouch/)
 
 ## Install
 

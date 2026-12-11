@@ -4,6 +4,8 @@ A pytest plugin that sends your test results to QA Touch: each test says which
 case it covers, the plugin creates the test run, pushes one result per test, and
 can fail the session when the run is not green.
 
+[![Built on pyqatouch, the QA Touch client and CLI](assets/built-on-pyqatouch.png)](https://mohamedraslan.github.io/pyqatouch/)
+
 It talks to QA Touch through [pyqatouch](https://mohamedraslan.github.io/pyqatouch/),
 the Python client and CLI underneath, so it inherits the pagination, the retries
 and the rate limiter rather than keeping its own copy of the API.
