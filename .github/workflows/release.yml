@@ -1,4 +1,4 @@
-name: Publish to PyPI (needs approval)
+name: Publish to PyPI
 
 # Dispatch only, main only, and a person has to approve before anything is
 # tagged or uploaded. Same shape as the pyqatouch release workflow.
