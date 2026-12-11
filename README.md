@@ -1,16 +1,16 @@
-<img src="https://github.com/MohamedRaslan/pytest-qatouch/blob/main/doc/images/pytest-qatouch.png?raw=true" alt="pytest and QA Touch" width="320">
-
-[![PyPI](https://img.shields.io/pypi/v/pytest-qatouch?color=blue&label=version&logo=python&logoColor=blue)](https://pypi.org/project/pytest-qatouch/)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](setup.py)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-[![The client underneath: pyqatouch](https://img.shields.io/badge/client%20underneath-pyqatouch-3776ab?logo=python&logoColor=white)](https://github.com/MohamedRaslan/pyqatouch)
-
 # pytest-qatouch
 
-A pytest plugin that sends your results to QA Touch: mark each test with the
-case it covers, run pytest, and the results land in a test run the plugin
-creates for you.
+A pytest plugin that sends your results to QA Touch: mark each test with the case it covers, and the plugin creates the run, pushes one result per test and reports the pass rate.
+
+<img src="https://raw.githubusercontent.com/MohamedRaslan/pytest-qatouch/main/docs/assets/plugin-run.gif" width="760" alt="pytest-qatouch in a terminal: four marked tests run against pyqatouch's local fake, the plugin creates run r0021, pushes four results and the run reads 100%">
+
+[![PyPI version](https://img.shields.io/pypi/v/pytest-qatouch)](https://pypi.org/project/pytest-qatouch/)
+[![Tests and lint](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml)
+[![Docs site](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/docs.yml/badge.svg)](https://mohamedraslan.github.io/pytest-qatouch/)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/MohamedRaslan/pytest-qatouch/blob/main/setup.py)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/MohamedRaslan/pytest-qatouch/blob/main/LICENSE)
+
+[![The client underneath: pyqatouch](https://img.shields.io/badge/client%20underneath-pyqatouch-3776ab?logo=python&logoColor=white)](https://github.com/MohamedRaslan/pyqatouch)
 
 ## Install
 
@@ -77,7 +77,7 @@ plugin creates: QA Touch refuses a run with neither.
   the command line even when the ini file enables it.
 - **A reusable GitHub Action**: one `uses:` line runs pytest, creates the run,
   pushes the results and reports the run key and pass rate back to the job. See
-  [In CI](#in-ci).
+  [In CI](https://mohamedraslan.github.io/pytest-qatouch/action/).
 
 ## Marking tests
 
