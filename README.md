@@ -1,20 +1,71 @@
-![Qatouch integration with pytest](https://github.com/MohamedRaslan/pytest-qatouch/blob/main/doc/images/pytest-qatouch.png?raw=true 'Qatouch integration with pytest')
-___
-[![PyPI](https://img.shields.io/pypi/v/pytest-qatouch?color=blue&label=version&logo=python&logoColor=blue)](https://pypi.org/project/pytest-qatouch/) [![Downloads](https://static.pepy.tech/personalized-badge/pytest-qatouch?period=total&units=international_system&left_color=grey&right_color=blue&left_text=downloads)](https://pepy.tech/project/pytest-qatouch)[![Python package](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml) [![codecov](https://codecov.io/gh/MohamedRaslan/pytest-qatouch/branch/main/graph/badge.svg?token=SD4WWNE48S)](https://codecov.io/gh/MohamedRaslan/pytest-qatouch)
+<img src="https://github.com/MohamedRaslan/pytest-qatouch/blob/main/doc/images/pytest-qatouch.png?raw=true" alt="pytest and QA Touch" width="320">
 
-[![GitHub stars](https://img.shields.io/github/stars/MohamedRaslan/pytest-qatouch)](https://github.com/MohamedRaslan/pytest-qatouch/stargazers) [![GitHub forks](https://img.shields.io/github/forks/MohamedRaslan/pytest-qatouch)](https://github.com/MohamedRaslan/pytest-qatouch/network) [![GitHub issues](https://img.shields.io/github/issues/MohamedRaslan/pytest-qatouch)](https://github.com/MohamedRaslan/pytest-qatouch/issues) [![GitHub Release Date](https://img.shields.io/github/release-date/mohamedraslan/pytest-qatouch)](https://github.com/MohamedRaslan/pytest-qatouch/releases) [![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/mohamedraslan/pytest-qatouch)](https://github.com/MohamedRaslan/pytest-qatouch)
+[![PyPI](https://img.shields.io/pypi/v/pytest-qatouch?color=blue&label=version&logo=python&logoColor=blue)](https://pypi.org/project/pytest-qatouch/)
+[![Tests and lint](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pytest-qatouch/actions/workflows/code-test.yml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](setup.py)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [![The client underneath: pyqatouch](https://img.shields.io/badge/client%20underneath-pyqatouch-3776ab?logo=python&logoColor=white)](https://github.com/MohamedRaslan/pyqatouch)
 
 # pytest-qatouch
 
-Pytest plugin for uploading test results to your QA Touch test run.
+A pytest plugin that sends your results to QA Touch: mark each test with the
+case it covers, run pytest, and the results land in a test run the plugin
+creates for you.
 
-Mark a test with the QA Touch case it covers, run pytest, and the results land
-in QA Touch. If you do not have a test run yet, the plugin creates one for you
-out of the cases you ask for.
+## Install
 
-## Features
+```shell
+pip install pytest-qatouch
+```
+
+Python 3.11 or newer. It installs [pyqatouch](https://github.com/MohamedRaslan/pyqatouch),
+which is what talks to the API.
+
+## Quick start
+
+Three things: two environment variables, five `pytest.ini` keys, and one marker
+on a test.
+
+```shell
+export QATOUCH_DOMAIN=acme          # acme.qatouch.com -> acme
+export QATOUCH_API_TOKEN=...        # User menu -> Edit profile -> Generate API Key
+```
+
+```ini
+# pytest.ini
+
+[pytest]
+qatouch = true
+qatouch-project-key = PAY
+qatouch-filter = mode=automation
+qatouch-assign-to = U1
+qatouch-milestone = REL1
+```
+
+```python
+from pytest_qatouch import TR
+
+
+@TR(12)  # the QA Touch case number
+def test_checkout():
+    assert True
+```
+
+```shell
+pytest
+```
+
+That creates a run in the `PAY` project holding your automation cases, pushes
+one result per marked test, and prints the run key and the pass rate. Add
+`--qatouch-fail-on-red` to make the session fail when the run is not fully
+green. To report into a run that already exists instead, set
+`qatouch-testrun-key` and the plugin creates nothing.
+
+`qatouch-assign-to` and `qatouch-milestone` are not optional for a run the
+plugin creates: QA Touch refuses a run with neither.
+
+## What you get
 
 - Push every marked result to a QA Touch test run at the end of the session.
 - **Create the test run automatically** from a case filter, so a pipeline needs
@@ -26,44 +77,10 @@ out of the cases you ask for.
 - Configure it from the command line or from `pytest.ini`, and turn it off from
   the command line even when the ini file enables it.
 - **A reusable GitHub Action**: one `uses:` line runs pytest, creates the run,
-  pushes the results and reports the run key and pass rate back to the job.
+  pushes the results and reports the run key and pass rate back to the job. See
+  [In CI](#in-ci).
 
-## See it in action
-
-A 41-second recording of the whole loop, made against a local stand-in for the
-QA Touch API so no real domain, token or customer data is on screen:
-[pytest-plugin-demo.mp4](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pytest-plugin-demo.mp4)
-([poster](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pytest-plugin-demo-poster.png)).
-
-In order: `uv build` makes the pyqatouch wheel and the plugin installs from it,
-not from a source tree; four marked tests run; the plugin creates run `r0021`
-from `qatouch-filter`, pushes four results and reads the run back at `75.0%`
-with the failing case named; then the same suite with the failing assertion
-fixed comes back at `100.0%` and `--qatouch-fail-on-red` exits `0`.
-
-Run it yourself, with no QA Touch account:
-
-```shell
-pip install pyqatouch pytest-qatouch
-python -m pyqatouch.fake --port 8931 &
-export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
-pytest examples/pytest-plugin
-```
-
-The example carries its own `pytest.ini` with the fake's settings, so the
-command above needs nothing else. Point the `qatouch-*` keys at your own domain
-and it reports into your real test run instead.
-
-## Installation
-
-```shell
-pip install pytest-qatouch
-```
-
-Python 3.11 or newer. The plugin installs `pyqatouch`, which is what talks to
-the API, and pyqatouch needs 3.11.
-
-## Usage
+## Marking tests
 
 Mark the tests that map to a QA Touch case:
 
@@ -132,6 +149,7 @@ even when the ini file enables it.
 | `--qatouch-comments` | `qatouch-comments` | comment stored with every result |
 | `--qatouch-identifier` | `qatouch-identifier` | how cases are addressed: `code` (default), `tr`, `key`. The marker keyword is always `TR`, whatever this says |
 | `--qatouch-assign-to` | `qatouch-assign-to` | user key the created run is assigned to. QA Touch refuses a run with no assignee, so a run the plugin creates needs this or an existing `--qatouch-testrun-key` |
+| `--qatouch-summary-file` | `qatouch-summary-file` | write the run key, the pass rate and the counts to a JSON file, for a later CI step |
 | `--qatouch-milestone` | `qatouch-milestone` | milestone key for the created run. QA Touch refuses a run with no milestone |
 
 ### pytest.ini
@@ -176,7 +194,37 @@ One module with no other conditions is a single API call; anything else is
 resolved to case keys first. If the filter matches nothing the plugin says so
 and pushes nothing rather than creating an empty run.
 
-### In CI
+### Environment variables
+
+The connection options are required whenever the plugin is on, and pytest stops
+with a usage error that names any that are missing. `QATOUCH_DOMAIN` and
+`QATOUCH_API_TOKEN` fill in `--qatouch-subdomain` and `--qatouch-api-token`
+when the option itself is empty, so a CI job never has to put the token on a
+command line:
+
+```yaml
+- run: pytest --qatouch=true --qatouch-project-key="$QATOUCH_PROJECT"
+  env:
+    QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
+    QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
+```
+
+An explicit option always wins over the environment. The project key has no
+environment variable: it names the one project the run belongs to, so it stays
+visible on the command line.
+
+These are read by `pyqatouch` underneath, and apply to the plugin as well:
+
+| variable | default | what it does |
+| --- | --- | --- |
+| `QATOUCH_BASE_URL` | `https://api.qatouch.com/api/v1/` | where requests go; point it at a local fake |
+| `QATOUCH_RATE_LIMIT` | `50` | client-side requests per minute, `0` turns it off |
+| `PYQATOUCH_ENABLE_LOGGING`, `PYQATOUCH_LOG_LEVEL` | off, `INFO` | client logging |
+
+The full list is in the
+[pyqatouch configuration reference](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/configuration.md).
+
+## In CI
 
 One step, with the action this repository ships:
 
@@ -232,53 +280,6 @@ Without the action, the plugin is still a normal pytest plugin:
     QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
 ```
 
-### Environment variables
-
-The connection options are required whenever the plugin is on, and pytest stops
-with a usage error that names any that are missing. `QATOUCH_DOMAIN` and
-`QATOUCH_API_TOKEN` fill in `--qatouch-subdomain` and `--qatouch-api-token`
-when the option itself is empty, so a CI job never has to put the token on a
-command line:
-
-```yaml
-- run: pytest --qatouch=true --qatouch-project-key="$QATOUCH_PROJECT"
-  env:
-    QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
-    QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
-```
-
-An explicit option always wins over the environment. The project key has no
-environment variable: it names the one project the run belongs to, so it stays
-visible on the command line.
-
-These are read by `pyqatouch` underneath, and apply to the plugin as well:
-
-| variable | default | what it does |
-| --- | --- | --- |
-| `QATOUCH_BASE_URL` | `https://api.qatouch.com/api/v1/` | where requests go; point it at a local fake |
-| `QATOUCH_RATE_LIMIT` | `50` | client-side requests per minute, `0` turns it off |
-| `PYQATOUCH_ENABLE_LOGGING`, `PYQATOUCH_LOG_LEVEL` | off, `INFO` | client logging |
-
-The full list is in the
-[pyqatouch configuration reference](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/configuration.md).
-
-### Try it with no QA Touch account
-
-pyqatouch ships a local fake QA Touch with demo data. Start it, point the
-plugin at it, and run the four-test example:
-
-```shell
-python -m pyqatouch.fake --port 8080 &
-export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
-pytest --qatouch=true --qatouch-subdomain=demo --qatouch-api-token=demo-token \
-    --qatouch-project-key=PAY --qatouch-filter="mode=automation tag=smoke" \
-    --qatouch-assign-to=U1 --qatouch-milestone=REL1
-```
-
-The step-by-step version, with the example tests, is in
-[pyqatouch's plugin guide](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/pytest-plugin.md).
-Nothing is sent to QA Touch.
-
 ## Upgrading from 0.2
 
 - Python 3.11 or newer (was 3.7).
@@ -303,6 +304,12 @@ pytest
 
 The suite never touches the network: the plugin's push path is tested against a
 fake `pyqatouch` client, and the option wiring is tested through `pytester`.
+
+To run it against a real API without an account, clone
+[pyqatouch](https://github.com/MohamedRaslan/pyqatouch) and start its local fake
+(`uv run python -m pyqatouch.fake --port 8080`), then point `QATOUCH_BASE_URL`
+at `http://127.0.0.1:8080/api/v1/`. The fake is part of that repository, not of
+the installed package.
 
 ## Issues
 

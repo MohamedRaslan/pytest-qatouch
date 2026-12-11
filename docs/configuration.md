@@ -26,6 +26,7 @@ as usual.
 | `--qatouch-testrun-key` | `qatouch-testrun-key` | none | report into this run instead of creating one |
 | `--qatouch-testrun-name` | `qatouch-testrun-name` | `pytest run {date} {time}` | title for the run the plugin creates |
 | `--qatouch-filter` | `qatouch-filter` | `mode=automation` | which cases the created run holds |
+| `--qatouch-auto-testrun` | `qatouch-auto-testrun` | on | create the run when no run key is given; `--qatouch-auto-testrun=false` turns that off |
 | `--qatouch-assign-to` | `qatouch-assign-to` | none | user key for the created run |
 | `--qatouch-milestone` | `qatouch-milestone` | none | milestone key for the created run |
 
