@@ -22,6 +22,8 @@ arguments=(
 [ -n "${INPUT_TESTRUN_KEY:-}" ] && arguments+=(--qatouch-testrun-key "$INPUT_TESTRUN_KEY")
 [ -n "${INPUT_RUN_NAME:-}" ] && arguments+=(--qatouch-testrun-name "$INPUT_RUN_NAME")
 [ -n "${INPUT_FILTER:-}" ] && arguments+=(--qatouch-filter "$INPUT_FILTER")
+[ -n "${INPUT_ASSIGN_TO:-}" ] && arguments+=(--qatouch-assign-to "$INPUT_ASSIGN_TO")
+[ -n "${INPUT_MILESTONE:-}" ] && arguments+=(--qatouch-milestone "$INPUT_MILESTONE")
 [ -n "${INPUT_IDENTIFIER:-}" ] && arguments+=(--qatouch-identifier "$INPUT_IDENTIFIER")
 [ -n "${INPUT_COMMENTS:-}" ] && arguments+=(--qatouch-comments "$INPUT_COMMENTS")
 case "${INPUT_FAIL_ON_RED:-false}" in

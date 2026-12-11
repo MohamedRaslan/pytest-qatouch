@@ -28,6 +28,18 @@ inputs:
     description: Case filter for the run it creates, e.g. "mode=automation tag=smoke".
     required: false
     default: "mode=automation"
+  assign-to:
+    description: >-
+      User key the created run is assigned to. QA Touch refuses a run with no
+      assignee, so this is required whenever the action creates a run.
+    required: false
+    default: ""
+  milestone:
+    description: >-
+      Milestone key for the created run. QA Touch refuses a run with no
+      milestone, so this is required whenever the action creates a run.
+    required: false
+    default: ""
   identifier:
     description: How cases are identified when pushing (code, tr or key).
     required: false
@@ -112,6 +124,8 @@ runs:
         INPUT_TESTRUN_KEY: ${{ inputs.testrun-key }}
         INPUT_RUN_NAME: ${{ inputs.run-name }}
         INPUT_FILTER: ${{ inputs.filter }}
+        INPUT_ASSIGN_TO: ${{ inputs.assign-to }}
+        INPUT_MILESTONE: ${{ inputs.milestone }}
         INPUT_IDENTIFIER: ${{ inputs.identifier }}
         INPUT_COMMENTS: ${{ inputs.comments }}
         INPUT_FAIL_ON_RED: ${{ inputs.fail-on-red }}

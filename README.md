@@ -42,17 +42,15 @@ fixed comes back at `100.0%` and `--qatouch-fail-on-red` exits `0`.
 Run it yourself, with no QA Touch account:
 
 ```shell
-git clone https://github.com/MohamedRaslan/pyqatouch && cd pyqatouch
-uv sync
-uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
+pip install pyqatouch pytest-qatouch
 python -m pyqatouch.fake --port 8931 &
 export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
 pytest examples/pytest-plugin
 ```
 
 The example carries its own `pytest.ini` with the fake's settings, so the
-command above needs nothing else. Point the four `qatouch-*` keys at your own
-domain and it reports into your real test run instead.
+command above needs nothing else. Point the `qatouch-*` keys at your own domain
+and it reports into your real test run instead.
 
 ## Installation
 
@@ -260,7 +258,7 @@ These are read by `pyqatouch` underneath, and apply to the plugin as well:
 | `PYQATOUCH_ENABLE_LOGGING`, `PYQATOUCH_LOG_LEVEL` | off, `INFO` | client logging |
 
 The full list is in the
-[pyqatouch configuration reference](https://github.com/MohamedRaslan/pyqatouch/blob/feat/uv-full-api-cli/docs/configuration.md).
+[pyqatouch configuration reference](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/configuration.md).
 
 ### Try it with no QA Touch account
 
@@ -271,11 +269,12 @@ plugin at it, and run the four-test example:
 python -m pyqatouch.fake --port 8080 &
 export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
 pytest --qatouch=true --qatouch-subdomain=demo --qatouch-api-token=demo-token \
-    --qatouch-project-key=PAY --qatouch-filter="mode=automation tag=smoke"
+    --qatouch-project-key=PAY --qatouch-filter="mode=automation tag=smoke" \
+    --qatouch-assign-to=U1 --qatouch-milestone=REL1
 ```
 
 The step-by-step version, with the example tests, is in
-[pyqatouch's plugin guide](https://github.com/MohamedRaslan/pyqatouch/blob/feat/uv-full-api-cli/docs/pytest-plugin.md).
+[pyqatouch's plugin guide](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/pytest-plugin.md).
 Nothing is sent to QA Touch.
 
 ## Upgrading from 0.2
