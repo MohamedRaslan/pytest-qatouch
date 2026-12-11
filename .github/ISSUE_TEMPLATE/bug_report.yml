@@ -1,0 +1,64 @@
+name: Bug report
+description: The plugin pushed the wrong thing, pushed nothing, or failed a session it should not have.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Redact first.** Your QA Touch subdomain and api-token are credentials,
+        and a `pytest.ini` or a workflow file usually contains both. Write
+        `acme` where the subdomain was and `...` where the token was. If you
+        already posted one, revoke it in QA Touch (User menu -> Edit profile ->
+        Generate API Key) instead of editing the issue.
+  - type: input
+    id: version
+    attributes:
+      label: pytest-qatouch version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version, pytest version, and platform
+      placeholder: "3.12.4, pytest 8.3.3, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command and the configuration
+      description: The pytest command line, plus the relevant `[pytest]` keys with the token and subdomain removed.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: marker
+    attributes:
+      label: How the tests are marked
+      description: One marked test is enough, with its case number.
+      render: python
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The pytest output and the QA Touch side of it, redacted. If the run was created, say what the run contained.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - A local pytest run
+        - GitHub Actions with the reusable action
+        - Another CI system
+    validations:
+      required: true

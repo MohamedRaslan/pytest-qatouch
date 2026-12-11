@@ -1,0 +1,27 @@
+name: Feature request
+description: An option, a report or a workflow the plugin does not cover yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The pipeline you want, not the option name. What happens today when you try.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like it to look like
+      description: A flag, an ini key, a change to the action's inputs, or a sketch.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead now
+      description: A script, the pyqatouch CLI, or the API by hand.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Would you send the pull request?
+      options:
+        - label: I can open a pull request for this

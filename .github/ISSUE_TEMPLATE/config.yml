@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://mohamedraslan.github.io/pytest-qatouch/
+    about: Every option, the reusable GitHub Action, and what the plugin does not do.
+  - name: The client underneath
+    url: https://mohamedraslan.github.io/pyqatouch/
+    about: Questions about the QA Touch API itself, the CLI, or what the API cannot do belong with pyqatouch.
+  - name: Security problem
+    url: https://github.com/MohamedRaslan/pytest-qatouch/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue for it.

@@ -1,0 +1,133 @@
+name: pytest-qatouch
+description: Run pytest and push the results into a QA Touch test run.
+author: Mohamed Raslan
+
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  domain:
+    description: Your QA Touch domain, e.g. acme or acme.qatouch.com.
+    required: true
+  api-token:
+    description: The QA Touch api-token. Store it as a repository secret.
+    required: true
+  project-key:
+    description: The QA Touch project key the run belongs to.
+    required: true
+  testrun-key:
+    description: Report into this existing test run instead of creating one.
+    required: false
+    default: ""
+  run-name:
+    description: Title for the run the action creates. {date}, {time} and {datetime} are filled in.
+    required: false
+    default: "GitHub Actions {date} {time}"
+  filter:
+    description: Case filter for the run it creates, e.g. "mode=automation tag=smoke".
+    required: false
+    default: "mode=automation"
+  assign-to:
+    description: >-
+      User key the created run is assigned to. QA Touch refuses a run with no
+      assignee, so this is required whenever the action creates a run.
+    required: false
+    default: ""
+  milestone:
+    description: >-
+      Milestone key for the created run. QA Touch refuses a run with no
+      milestone, so this is required whenever the action creates a run.
+    required: false
+    default: ""
+  identifier:
+    description: How cases are identified when pushing (code, tr or key).
+    required: false
+    default: "code"
+  comments:
+    description: Comment stored with every pushed result.
+    required: false
+    default: "Status changed by pytest-qatouch plugin."
+  fail-on-red:
+    description: Fail the step when the QA Touch run is not fully green.
+    required: false
+    default: "false"
+  args:
+    description: Extra arguments for pytest, e.g. "-m smoke tests/".
+    required: false
+    default: ""
+  working-directory:
+    description: Directory to run pytest in.
+    required: false
+    default: "."
+  python-version:
+    description: Python version to run pytest with.
+    required: false
+    default: "3.12"
+  requirements:
+    description: Anything to install before pytest, e.g. "-r requirements.txt -e .".
+    required: false
+    default: ""
+  pyqatouch-version:
+    description: pyqatouch version to install from PyPI. Empty installs the latest release, then falls back to git.
+    required: false
+    default: ""
+  pyqatouch-ref:
+    description: Git ref of pyqatouch to use when PyPI has no release yet.
+    required: false
+    default: "main"
+  pytest-qatouch-version:
+    description: pytest-qatouch version to install from PyPI. Empty installs the plugin from this action.
+    required: false
+    default: ""
+
+outputs:
+  run_key:
+    description: The QA Touch test run the results went into.
+    value: ${{ steps.run.outputs.run_key }}
+  pass_rate:
+    description: Pass rate of the run, as QA Touch reports it.
+    value: ${{ steps.run.outputs.pass_rate }}
+  status:
+    description: pushed, no-results, or error.
+    value: ${{ steps.run.outputs.status }}
+  summary:
+    description: Path to the JSON summary the plugin wrote.
+    value: ${{ steps.run.outputs.summary }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install pytest, pyqatouch and the plugin
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/install.sh"
+      env:
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        INPUT_REQUIREMENTS: ${{ inputs.requirements }}
+        INPUT_PYQATOUCH_VERSION: ${{ inputs.pyqatouch-version }}
+        INPUT_PYQATOUCH_REF: ${{ inputs.pyqatouch-ref }}
+        INPUT_PYTEST_QATOUCH_VERSION: ${{ inputs.pytest-qatouch-version }}
+
+    - name: Run pytest and push the results
+      id: run
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/run.sh"
+      env:
+        INPUT_DOMAIN: ${{ inputs.domain }}
+        INPUT_API_TOKEN: ${{ inputs.api-token }}
+        INPUT_PROJECT_KEY: ${{ inputs.project-key }}
+        INPUT_TESTRUN_KEY: ${{ inputs.testrun-key }}
+        INPUT_RUN_NAME: ${{ inputs.run-name }}
+        INPUT_FILTER: ${{ inputs.filter }}
+        INPUT_ASSIGN_TO: ${{ inputs.assign-to }}
+        INPUT_MILESTONE: ${{ inputs.milestone }}
+        INPUT_IDENTIFIER: ${{ inputs.identifier }}
+        INPUT_COMMENTS: ${{ inputs.comments }}
+        INPUT_FAIL_ON_RED: ${{ inputs.fail-on-red }}
+        INPUT_ARGS: ${{ inputs.args }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}

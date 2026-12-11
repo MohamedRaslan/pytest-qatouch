@@ -1,0 +1,54 @@
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mkdocs.yml", "README.md", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml", "README.md", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install mkdocs
+        run: pip install mkdocs-material
+      - name: Build the site
+        run: mkdocs build --strict
+      # Uploading and deploying need GitHub Pages turned on for the repository.
+      # Until the DEPLOY_DOCS repository variable is "true", the build above is
+      # the check and nothing is uploaded or published.
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
