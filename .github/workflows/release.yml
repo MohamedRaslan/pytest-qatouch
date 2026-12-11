@@ -121,6 +121,14 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # PyPI first, then the tags, then the Release: a GitHub Release must never
+      # announce a version nobody can install.
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
       - name: Tag the release and the action's major version
         env:
           VERSION: ${{ needs.gate.outputs.version }}
@@ -134,9 +142,27 @@ jobs:
           # at, so it moves with every release of this major version.
           git push origin "v$VERSION"
           git push -f origin "v$MAJOR"
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - name: Publish with trusted publishing
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          python - "$VERSION" > /tmp/release-notes.md <<'PY'
+          import pathlib, re, sys
+
+          version = sys.argv[1]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = re.search(rf"^##\s*\[?{re.escape(version)}\]?.*$", text, re.M)
+          if not heading:
+              print(f"pytest-qatouch {version}. See CHANGELOG.md for what changed.")
+              raise SystemExit(0)
+          rest = text[heading.end():]
+          end = re.search(r"^##\s", rest, re.M)
+          print(rest[: end.start() if end else len(rest)].strip())
+          PY
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "$VERSION" --notes-file /tmp/release-notes.md --latest
+          fi
+          gh release edit "$tag" --title "$VERSION" --notes-file /tmp/release-notes.md --latest
+          gh release upload "$tag" dist/* --clobber

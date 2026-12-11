@@ -55,9 +55,11 @@ from the commit history, so bump it by hand in the pull request that releases:
 
 Releases are cut by dispatching `.github/workflows/release.yml` on `main`,
 typing `PUBLISH`, and approving the run. The workflow tests, refuses a version
-that is already on PyPI, tags `v<version>`, moves `v<major>` (that moving tag is
-what `uses: MohamedRaslan/pytest-qatouch@v1` points at), and publishes over OIDC
-trusted publishing. Nothing is published by a push.
+that is already on PyPI, uploads over OIDC trusted publishing, and only then
+tags `v<version>`, moves `v<major>` (that moving tag is what
+`uses: MohamedRaslan/pytest-qatouch@v1` points at) and creates the GitHub
+Release, whose body is that version's section of `CHANGELOG.md` and whose assets
+are the wheel and the sdist. Nothing is published by a push.
 
 ## What ships
 
